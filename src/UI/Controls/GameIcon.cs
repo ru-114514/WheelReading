@@ -14,6 +14,7 @@ namespace WheelReading.UI
 {
     /// <summary>
     /// 一覧のカードに出すゲームのアイコン。覚えた exe の場所からアイコンを取り出す。
+    /// exe 以外の名前（.log・.bin など）で動いていて、そこから取り出せないときは、同じフォルダの同じ名前の .exe から取り出す。
     /// exe がないときは、前に保存したアイコン（profiles\icons）を使う。それもなければ、共通の絵（窓の形）を描く。OFF のときは薄く表示する。
     /// </summary>
     class GameIcon : Control
@@ -79,8 +80,11 @@ namespace WheelReading.UI
 
         static Bitmap Extract(string exePath)
         {
-            if (!File.Exists(exePath)) return null;
-            var img = Native.IconOf(exePath, Theme.S(40));
+            var img = File.Exists(exePath) ? Native.IconOf(exePath, Theme.S(40)) : null;
+            // DC2SCDL.log のように exe 以外の名前で動くゲームは、アイコンが起動役の exe（同じフォルダの同じ名前）にあることが多い
+            string sibling = Path.ChangeExtension(exePath, ".exe");
+            if (img == null && !string.Equals(sibling, exePath, StringComparison.OrdinalIgnoreCase) && File.Exists(sibling))
+                img = Native.IconOf(sibling, Theme.S(40));
             if (img == null) return null;
             Cache[exePath] = img;
             Fresh.Add(exePath);
