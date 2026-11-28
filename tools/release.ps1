@@ -2,6 +2,7 @@
 #
 #   試し    : いまのコミットから zip を作るだけ。版もタグも変えない。
 #   公開    : 版を決めてコミットし、zip を作って確かめ、タグを付ける。GitHub に送ると、Releases ができる。
+#             手元にできる zip（-check）は確かめ用。配るのは Releases の zip（SHA-256 もそちらに合わせてある）。
 #
 # zip は、コミットを一時フォルダに取り出して作る。作業中のファイルや、自分の設定（dist\settings.json・dist\profiles）は入らない。
 # 出来上がりは release\ に置く（git の管理外）。
@@ -117,7 +118,7 @@ try {
     if ($LASTEXITCODE -ne 0) { Invoke-Git commit -q -m "ホイール読み $Version"; $committed = $true }
     $commit = (& git rev-parse HEAD).Trim()
 
-    New-Package $commit "WheelReading-$tag"
+    New-Package $commit "WheelReading-$tag-check"   # 手元のものは確かめ用。配るのは、GitHub が作る Releases の zip
     Invoke-Git tag -a $tag -m "ホイール読み $Version" $commit
 }
 catch {
@@ -132,6 +133,7 @@ catch {
 Write-Host ''
 Write-Host "タグ $tag を付けました（コミット $($commit.Substring(0, 7))）。"
 Write-Host 'GitHub に送ると、GitHub 上でもう一度ビルドとテストをして、Releases に zip と SHA-256 を載せます。'
+Write-Host '※ release\ の zip は確かめ用です。人に配るときや、自分で使うときは、Releases の zip を使ってください（ビルドのたびに exe のハッシュが変わるため、Releases の SHA-256 と一致しません）。' -ForegroundColor Yellow
 if (-not $Push) { $Push = (Read-Host 'いま GitHub に送りますか？ [y/N]').Trim() -eq 'y' }
 if (-not $Push) {
     Write-Host '送っていません。あとで送るときは、次のコマンドを実行します:'
