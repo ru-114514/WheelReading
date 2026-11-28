@@ -1,0 +1,58 @@
+# ビルドとテスト。v から始まるタグ（例：v1.1.0）を push すると、Releases に zip とその SHA-256 を載せる。
+# ※ この手順は、まだ GitHub 上で一度も動かしていません。最初に動いたことを確かめてください。
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+# 既定は読み取りだけ。書き込み（Releases への公開）は、下の release だけに許す
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and test
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File build.ps1 -Test
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: WheelReading
+          path: dist/
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: WheelReading
+          path: dist
+
+      - name: Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}   # タグ名はスクリプトに直接埋め込まず、環境変数で渡す
+        run: |
+          $zip = "WheelReading-$env:TAG.zip"
+          Compress-Archive -Path dist/* -DestinationPath $zip
+          # 利用者が、ダウンロードした zip が本物か確かめられるように（exe には電子署名がないため）
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zip" | Out-File -Encoding ascii "$zip.sha256"
+          $notes = "変更点は CHANGELOG.md をご覧ください。`n`nSHA-256（$zip）：``$hash``"
+          gh release create $env:TAG $zip "$zip.sha256" --title $env:TAG --notes $notes

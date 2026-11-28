@@ -1,0 +1,17 @@
+# ビルドのできあがり
+bin/
+dist/
+
+# 自分のパソコンでの設定（ゲームの設定・せってい）
+profiles/
+settings.json
+
+# 作業メモ
+docs/superpowers/
+
+# エディタ・OS
+.vs/
+.vscode/
+*.user
+Thumbs.db
+desktop.ini

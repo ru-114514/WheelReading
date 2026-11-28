@@ -1,0 +1,36 @@
+name: こまったこと・不具合
+description: アプリの画面や動きがおかしいとき
+title: "[不具合] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 何が起きましたか
+      description: 画面の写真があると助かります
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: どうすると起きますか
+      placeholder: |
+        1. 〇〇を押す
+        2. 〇〇を選ぶ
+        3. 〇〇になる
+  - type: textarea
+    id: expected
+    attributes:
+      label: 本当はどうなってほしいですか
+  - type: input
+    id: env
+    attributes:
+      label: Windows のバージョンと、ホイール読みのバージョン
+      placeholder: 例）Windows 11 24H2 ／ 1.1.0
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 確かめたこと
+      options:
+        - label: ゲームを「管理者として実行」していない（している場合は、ホイール読みも管理者として再起動した）
+        - label: 「通常画面に戻す」ボタン（またはショートカットキー）を試した

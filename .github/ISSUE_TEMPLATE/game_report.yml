@@ -1,0 +1,51 @@
+name: ゲームの動作報告
+description: 動いたゲーム・動かなかったゲームを教えてください
+title: "[動作報告] "
+labels: ["game-report"]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: ゲームの名前とバージョン
+      placeholder: 例）○○○○ Ver.1.02
+    validations:
+      required: true
+  - type: input
+    id: exe
+    attributes:
+      label: exe の名前
+      description: 一覧のカードに「exe 名：」として出ています
+      placeholder: 例）main.bin
+  - type: dropdown
+    id: result
+    attributes:
+      label: 結果
+      options:
+        - うまく動いた
+        - 一部だけ動いた
+        - 動かなかった
+    validations:
+      required: true
+  - type: textarea
+    id: controls
+    attributes:
+      label: ゲームの操作
+      description: 文章送り・バックログの開き方・閉じ方
+      placeholder: |
+        文章送り：左クリック
+        バックログ：上ホイールでも下ホイールでも開く。右クリックで閉じる
+  - type: textarea
+    id: detail
+    attributes:
+      label: うまくいかなかったところ
+  - type: textarea
+    id: profile
+    attributes:
+      label: 設定ファイル
+      description: 「その他 ▾」→「設定をファイルに書き出す…」で作った .json を、ここにドラッグして貼り付けてください
+  - type: input
+    id: env
+    attributes:
+      label: Windows のバージョンと、ホイール読みのバージョン
+      description: ホイール読みのバージョンは「設定」の下に出ています
+      placeholder: 例）Windows 11 24H2 ／ 1.1.0
