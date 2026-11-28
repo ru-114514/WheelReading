@@ -42,6 +42,7 @@ $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
 Copy-Item "$out\WheelReading.exe" $dist -Force
 Copy-Item "$root\docs\はじめにお読みください.txt" $dist -Force
+Copy-Item "$root\LICENSE" $dist -Force   # MIT ライセンスの文面は、配るものに付ける決まり
 Remove-Item (Join-Path $dist 'はじめにお読みください.md') -ErrorAction SilentlyContinue   # 前の版の説明書
 # exe 名を WheelReading.exe にそろえる前の exe（ホイール読み.exe と、途中の WheelBridge.exe）を消す
 foreach ($old in 'ホイール読み.exe', 'WheelBridge.exe') { Remove-Item (Join-Path $dist $old), (Join-Path $out $old) -ErrorAction SilentlyContinue }

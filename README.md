@@ -123,7 +123,10 @@
 - ビルド：`powershell -ExecutionPolicy Bypass -File build.ps1 -Test`
   - dotnet SDK に入っている C# コンパイラ（Roslyn）で、Windows 標準の .NET Framework 4.8 向けにビルドします。NuGet などのダウンロードはしません。
   - SDK は `dotnet --list-sdks` で見つけます（入っている中で一番新しいもの）。版は問いません。
-  - できあがり：`bin\WheelReading.exe`。配る用に `dist\` にもコピーします。
+  - できあがり：`bin\WheelReading.exe`。`dist\` にも、exe・説明書・LICENSE をコピーします（`dist\` は自分で使う場所なので、自分の設定も入ります。そのまま配らないでください）。
+- 配布用 zip：`release.bat` をダブルクリックします。コミットを一時フォルダに取り出して作るので、作業中のファイルや自分の設定は入りません。出来上がりは `release\` に置きます。
+  - 「1. 試しに作る」：いまのコミットから zip を作るだけです。版もタグも変えません。
+  - 「2. 新しい版を公開する」：先に `CHANGELOG.md` に `## 1.2.3 - 日付` の見出しと変わったことを書いておきます。版を入力すると、`src\AssemblyInfo.cs` の版を書き換えてコミットし、zip を作って確かめ、タグ `v1.2.3` を付けます。GitHub に送ると、GitHub 上でもう一度ビルドとテストをして、Releases に zip と SHA-256 を載せます。途中で失敗したときは、版のコミットを取り消します。
 - 単体テスト：`build.ps1 -Test` で実行します（判断の決まり・設定の保存・一覧の検索と照合）。
 - 総合テスト：`tests\E2E\e2e.ps1`（DummyGame に本物の入力を流して確かめます。数秒間マウスが動き、前の窓が変わります。`-Tray` で窓を出さずに起動した場合も試せます）。
 - 画面の書き出し：`WheelReading.exe --render <フォルダ> [dark]`（全画面を PNG にします。本物の設定やレジストリには書きません）。見た目を変えていない変更なら、変更前と同じ PNG になります。
