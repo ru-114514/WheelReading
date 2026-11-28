@@ -34,7 +34,7 @@ namespace WheelReading.Core
                 if (p.Screens == null) p.Screens = new List<string>();
                 if (p.Rules == null) p.Rules = new List<Rule>();
                 if (p.HoldMs <= 0) p.HoldMs = 40;
-                RenameScreen(p, "ふつう", "通常");   // 1.1.0 までの画面名を、今の呼び方にそろえる
+                RenameScreen(p, "ふつう", "通常");   // 公開前の版の画面名を、今の呼び方にそろえる
                 return p;
             }
         }
