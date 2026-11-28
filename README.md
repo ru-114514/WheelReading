@@ -107,7 +107,7 @@
 | exe と同じフォルダの `settings.json` | 設定の内容 |
 | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` の `WheelReading` | 「起動したら自動で動かす」が ON のときだけ。OFF にすると消します（以前の名前 `HoiruYomi` で登録されていたら、起動時にこの名前へ移します） |
 | `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` | 見た目が「自動」のとき、ダークかどうかを読むだけ |
-| 登録したゲームの exe | 一覧に出すアイコンを読むだけ（覚えた場所にあるときだけ。保存はしません） |
+| 登録したゲームの exe | 一覧に出すアイコンを読むだけ（覚えた場所にあるときだけ）。読めたアイコンは `profiles\icons\` に画像で保存し、ゲームを閉じていても表示します。登録を消すと、そのアイコンも消します |
 
 アンインストールは、フォルダごと消すだけです（自動起動を ON にしていたら、先に OFF にしてください）。
 

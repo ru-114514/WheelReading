@@ -113,6 +113,10 @@ namespace WheelReading.UI
         void OnActive(Profile p)
         {
             UpdateStatus();
+            // 遊んでいるあいだだけ現れる exe（main.bin など）もあるので、見つけたときにアイコンを覚える
+            if (p != null && GameIcon.Remember(p.ExePath))
+                foreach (var c in _list.Controls.OfType<ProfileCard>())
+                    if (string.Equals(c.Profile.ExePath, p.ExePath, StringComparison.OrdinalIgnoreCase)) c.ReloadIcon();
             if (p != null && _settings.NotifyOnDetect && _notified.Add(p.FilePath ?? p.Name))
                 _tray.ShowBalloonTip(3000, "ホイール読み", "「" + p.Name + "」で動作を開始しました。", ToolTipIcon.Info);
         }

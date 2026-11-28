@@ -18,6 +18,9 @@ namespace WheelReading.UI
         readonly string _exeText, _summary;
         bool _active, _same;
 
+        /// <summary>ゲームのアイコンを読み直す（ゲームを見つけて、アイコンを覚えたとき）。</summary>
+        public void ReloadIcon() => _icon.Load(Profile.ExePath);
+
         public ProfileCard(Profile p)
         {
             Profile = p;

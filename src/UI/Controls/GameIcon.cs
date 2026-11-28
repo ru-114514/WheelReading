@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Windows.Forms;
 using WheelReading.Platform;
 
@@ -10,7 +14,7 @@ namespace WheelReading.UI
 {
     /// <summary>
     /// 一覧のカードに出すゲームのアイコン。覚えた exe の場所からアイコンを取り出す。
-    /// 場所を覚えていない・見つからない・アイコンがないときは、共通の絵（窓の形）を描く。OFF のときは薄く表示する。
+    /// exe がないときは、前に保存したアイコン（profiles\icons）を使う。それもなければ、共通の絵（窓の形）を描く。OFF のときは薄く表示する。
     /// </summary>
     class GameIcon : Control
     {
@@ -30,15 +34,81 @@ namespace WheelReading.UI
         /// <summary>アイコンを取り出せたか（取り出せなければ共通の絵）。</summary>
         public bool HasIcon => _img != null;
 
+        /// <summary>
+        /// 取り出したアイコンを保存するフォルダ（profiles\icons）。null なら保存しない。
+        /// main.bin のように、ゲームを遊んでいるあいだだけ現れる exe があるため、一度読めたアイコンを残しておく。
+        /// </summary>
+        public static string Folder { get; set; }
+
+        // この起動中に、exe から取り出し直した場所（保存し直すのは1回だけ）
+        static readonly HashSet<string> Fresh = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         public void Load(string exePath)
         {
-            _img = null;
-            if (!string.IsNullOrWhiteSpace(exePath) && !Cache.TryGetValue(exePath, out _img))
-            {
-                _img = Native.IconOf(exePath, Theme.S(40));
-                if (_img != null) Cache[exePath] = _img;   // 見つからなかったときは覚えない（あとでゲームを戻したら出るように）
-            }
+            _img = Get(exePath);
             Invalidate();
+        }
+
+        /// <summary>
+        /// ゲームを見つけたときに呼ぶ。exe からアイコンを取り出して保存する。
+        /// この起動中に初めて取り出せたら true（一覧のカードを描き直す）。
+        /// </summary>
+        public static bool Remember(string exePath)
+        {
+            if (string.IsNullOrWhiteSpace(exePath) || Fresh.Contains(exePath)) return false;
+            return Extract(exePath) != null;
+        }
+
+        static Bitmap Get(string exePath)
+        {
+            if (string.IsNullOrWhiteSpace(exePath)) return null;
+            if (Cache.TryGetValue(exePath, out var img)) return img;
+            img = Extract(exePath);
+            if (img != null) return img;
+            // exe が今はない（ゲームを閉じている・ドライブを外している）ときは、前に保存したアイコンを使う
+            string f = FileFor(exePath);
+            if (f == null || !File.Exists(f)) return null;   // 見つからなかったときは覚えない（あとでゲームを戻したら出るように）
+            try
+            {
+                using (var saved = Image.FromFile(f)) img = new Bitmap(saved);   // 写してから閉じる（ファイルをつかんだままにしない）
+            }
+            catch { return null; }
+            Cache[exePath] = img;
+            return img;
+        }
+
+        static Bitmap Extract(string exePath)
+        {
+            if (!File.Exists(exePath)) return null;
+            var img = Native.IconOf(exePath, Theme.S(40));
+            if (img == null) return null;
+            Cache[exePath] = img;
+            Fresh.Add(exePath);
+            string f = FileFor(exePath);
+            if (f != null)
+                try { Directory.CreateDirectory(Folder); img.Save(f, ImageFormat.Png); }
+                catch { }   // 保存できなくても、表示はできる
+            return img;
+        }
+
+        /// <summary>保存するファイルの名前。場所そのものはファイル名に出さない（ハッシュの先頭16文字）。</summary>
+        public static string FileFor(string exePath)
+        {
+            if (Folder == null || string.IsNullOrWhiteSpace(exePath)) return null;
+            using (var sha = SHA256.Create())
+            {
+                var h = sha.ComputeHash(Encoding.UTF8.GetBytes(exePath.ToLowerInvariant()));
+                return Path.Combine(Folder, BitConverter.ToString(h, 0, 8).Replace("-", "").ToLowerInvariant() + ".png");
+            }
+        }
+
+        /// <summary>登録から消えたゲームのアイコンを消す。</summary>
+        public static void Prune(IEnumerable<string> exePaths)
+        {
+            if (Folder == null || !Directory.Exists(Folder)) return;
+            var keep = new HashSet<string>(exePaths.Select(FileFor).Where(x => x != null), StringComparer.OrdinalIgnoreCase);
+            foreach (var f in Directory.GetFiles(Folder, "*.png"))
+                if (!keep.Contains(f)) try { File.Delete(f); } catch { }
         }
 
         /// <summary>画面確認用：その場所のアイコンを先に入れておく（ファイルがなくても絵を確かめられるように）。</summary>

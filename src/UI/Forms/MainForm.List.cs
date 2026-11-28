@@ -16,6 +16,8 @@ namespace WheelReading.UI
         public void Reload()
         {
             _profiles = ProfileStore.LoadAll(_dir);
+            GameIcon.Folder = App.RenderMode ? null : Path.Combine(_dir, "icons");   // 画面確認用の書き出しでは保存しない
+            GameIcon.Prune(_profiles.Select(p => p.ExePath));
             _engine.SetProfiles(_profiles);
             _list.SuspendLayout();
             foreach (Control c in _list.Controls.Cast<Control>().Where(x => x != _noMatch).ToList()) c.Dispose();
