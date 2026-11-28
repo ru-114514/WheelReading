@@ -102,7 +102,7 @@ if (-not $Version) {
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { Stop-Release '版は「1.2.3」の形で入力してください。' }
 $tag = "v$Version"
 if (Test-Tag $tag) { Stop-Release "タグ $tag はもうあります。別の版にしてください。" }
-if ((Get-Content $logPath -Raw -Encoding UTF8) -notmatch "(?m)^## $([regex]::Escape($Version))( |\r?$)") {
+if ((Get-Content $logPath -Raw -Encoding UTF8) -notmatch "(?m)^## $([regex]::Escape($Version)) - \d{4}-\d{2}-\d{2}\r?$") {
     Stop-Release "CHANGELOG.md に「## $Version - $(Get-Date -Format yyyy-MM-dd)」の見出しと、変わったことを書いてから、もう一度実行してください。"
 }
 
